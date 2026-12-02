@@ -151,6 +151,76 @@ def get_response(message):
     )
 
 # Chat section
+
+# Saved Sensitivity Profiles
+st.divider()
+st.header("💾 My Sensitivity Profiles")
+
+profile_name = st.text_input(
+    "Enter profile name",
+    placeholder="Example: My iPhone 16 Headshot"
+)
+
+col1, col2, col3 = st.columns(3)
+
+if col1.button("💾 Save Profile"):
+    if profile_name.strip():
+        profile_data = {
+            "brand": brand,
+            "model": model,
+            "style": style,
+            "settings": values
+        }
+
+        localS.setItem(
+            "ffg_profile_" + profile_name.strip(),
+            json.dumps(profile_data)
+        )
+
+        st.success("Profile saved! 🔥")
+    else:
+        st.warning("Please enter a profile name.")
+
+if col2.button("📂 Load Profile"):
+    if profile_name.strip():
+        saved_data = localS.getItem(
+            "ffg_profile_" + profile_name.strip()
+        )
+
+        if saved_data:
+            try:
+                profile = json.loads(saved_data)
+
+                for i, scope in enumerate(scopes):
+                    st.session_state[f"sens_{i}"] = int(
+                        profile["settings"][scope]
+                    )
+
+                st.session_state["preset_key"] = (
+                    f"{profile['brand']}_"
+                    f"{profile['model']}_"
+                    f"{profile['style']}"
+                )
+
+                st.success("Profile loaded! 🔥")
+                st.rerun()
+
+            except Exception:
+                st.error("Could not read this profile.")
+        else:
+            st.warning("Profile not found. Try refreshing the page.")
+    else:
+        st.warning("Enter the profile name first.")
+
+if col3.button("🗑️ Delete Profile"):
+    if profile_name.strip():
+        localS.deleteItem(
+            "ffg_profile_" + profile_name.strip()
+        )
+        st.success("Delete request sent. Refresh if needed.")
+    else:
+        st.warning("Enter the profile name first.")
+
 st.header("💬 Chat with Guru")
 
 if "messages" not in st.session_state:
